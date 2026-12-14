@@ -8,6 +8,8 @@
 
 A comprehensive online learning management system built with modern technologies, featuring course management, student enrollment, mentor dashboards, and integrated payment processing.
 
+> **What's in this repository:** the Spring Boot backend, in [`shiksha-setu-backend/`](./shiksha-setu-backend), with a Postman collection for the API. The frontend code is not included here yet.
+
 ## 🎯 Features
 
 ### For Students
@@ -89,8 +91,11 @@ npm run dev
 ```bash
 cd shiksha-setu-backend
 
-# Configure database in src/main/resources/application.properties
-# Update: spring.datasource.url, username, password
+# Database and secrets come from environment variables
+export DB_USERNAME=root
+export DB_PASSWORD=your-mysql-password
+export JWT_SECRET=$(openssl rand -base64 48)   # optional for local runs
+export UPLOAD_DIR=uploads                      # create uploads/mentorProfilePic, uploads/courseVideos, uploads/courseNotes
 
 mvn clean install
 mvn spring-boot:run
