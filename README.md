@@ -1,3 +1,5 @@
+<img src=".github/banner.svg" alt="Shiksha Setu: Learning management system for Admin, Mentor and Student" width="100%"/>
+
 # Shiksha Setu - Online Course Management System
 
 ![Platform](https://img.shields.io/badge/Platform-Full%20Stack-blue)
