@@ -1,5 +1,6 @@
 package com.lms.service;
 
+import jakarta.annotation.PostConstruct;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.util.Arrays;
@@ -24,6 +25,14 @@ public class StorageServiceImpl implements StorageService {
 
 	@Value("${com.lms.course.notes.folder.path}")
 	private String COURSE_NOTE_BASEPATH;
+
+	/** A fresh checkout has no upload folders, and saving a file into a missing folder fails. */
+	@PostConstruct
+	void createUploadFolders() {
+		for (String path : new String[] { PROFILE_PIC_BASEPATH, COURSE_VIDEO_BASEPATH, COURSE_NOTE_BASEPATH }) {
+			new File(path).mkdirs();
+		}
+	}
 
 	@Override
 	public List<String> loadAll() {
