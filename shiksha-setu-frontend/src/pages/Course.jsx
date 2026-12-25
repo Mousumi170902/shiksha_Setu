@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DEMO, api, files } from "../api.js";
+import { Icon } from "../art.jsx";
 import { Art, Empty, Modal, Price, Reveal, Status, bySrNo, fullName, go, money, plural, priceOf, useApp, useData } from "../ui.jsx";
 
 // The backend saves whatever card details it receives, so this screen never asks for any.
@@ -20,7 +21,7 @@ export default function Course({ id }) {
   const [paying, setPaying] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (!data) return <Status loading={loading} error={error} />;
+  if (!data) return <div className="wrap"><Status loading={loading} error={error} /></div>;
   const { course, enrolled, canWatch } = data;
   const sections = [...(course.sections || [])].sort(bySrNo);
   const lessons = sections.reduce((sum, s) => sum + s.courseSectionTopics.length, 0);
@@ -52,36 +53,57 @@ export default function Course({ id }) {
     );
   };
 
+  const includes = [
+    ["list", plural(sections.length, "section")],
+    ["play", plural(lessons, "video lesson")],
+    course.notesFileName && ["file", "Course notes to download"],
+    ["user", "Taught by " + fullName(course.mentor)],
+  ].filter(Boolean);
+
   return (
     <>
-      <section className="course-head">
-        <div>
-          <a className="back" href="#/">← All courses</a>
-          <span className="tag">{course.category?.name}</span>
-          <h1>{course.name}</h1>
-          <p className="lead">{course.description}</p>
-          <p className="meta">{plural(sections.length, "section")} · {plural(lessons, "lesson")} · Taught by {fullName(course.mentor)}</p>
+      <section className="banner course-banner">
+        <div className="wrap">
+          <div>
+            <p className="crumbs"><a href="#/">Courses</a> / {course.category?.name}</p>
+            <h1>{course.name}</h1>
+            <p>{course.description}</p>
+            <p className="meta">{plural(sections.length, "section")} · {plural(lessons, "lesson")} · Taught by {fullName(course.mentor)}</p>
+          </div>
         </div>
+      </section>
+
+      <div className="wrap columns">
         <aside className="card buy">
           <Art course={course} />
           <div className="body">
             <Price course={course} />
             {action()}
             {canWatch && files.notes(course.notesFileName) && <a className="btn ghost wide" href={files.notes(course.notesFileName)}>Download notes</a>}
+            <h4>This course includes</h4>
+            <ul>{includes.map(([icon, label]) => <li key={label}><Icon name={icon} size={17} /> {label}</li>)}</ul>
           </div>
         </aside>
-      </section>
 
-      <div className="columns">
         <section>
-          <h2>Curriculum</h2>
+          {[course.prerequisite, course.authorCourseNote, course.specialNote].some(Boolean) && (
+            <dl className="card facts">
+              {[["Before you start", course.prerequisite], ["From your mentor", course.authorCourseNote], ["Note", course.specialNote]]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+                ))}
+            </dl>
+          )}
+
+          <h2>Course content</h2>
           {lesson && (
             <div className="player">
               {files.video(lesson.videoFileName) ? (
                 <video key={lesson.id} src={files.video(lesson.videoFileName)} controls autoPlay />
               ) : (
                 <div className="screen">
-                  <span className="play">▶</span>
+                  <span className="play"><Icon name="play" size={28} /></span>
                   <p>{DEMO ? "The demo has no video files. With the backend running, the lesson plays here." : "No video for this lesson."}</p>
                 </div>
               )}
@@ -101,7 +123,7 @@ export default function Course({ id }) {
                   {[...section.courseSectionTopics].sort(bySrNo).map((topic) => (
                     <li key={topic.id}>
                       <button disabled={!canWatch} className={lesson?.id === topic.id ? "on" : ""} onClick={() => setLesson(topic)}>
-                        <span>{canWatch ? "▶" : "🔒"}</span> {topic.name}
+                        <Icon name={canWatch ? "play" : "lock"} size={16} /> {topic.name}
                       </button>
                     </li>
                   ))}
@@ -109,26 +131,22 @@ export default function Course({ id }) {
               </div>
             </Reveal>
           ))}
-        </section>
 
-        <section>
-          <h2>Good to know</h2>
-          <Reveal>
-            <dl className="card facts">
-              {[["Prerequisite", course.prerequisite], ["From the mentor", course.authorCourseNote], ["Note", course.specialNote]]
-                .filter(([, value]) => value)
-                .map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              <div>
-                <dt>Mentor</dt>
-                <dd>
-                  <b>{fullName(course.mentor)}</b>
-                  {detail && <><br />{detail.profession} · {detail.highestQualification} · {detail.experience} years<br />{detail.bio}</>}
-                </dd>
-              </div>
-            </dl>
-          </Reveal>
+          <h2>Your mentor</h2>
+          <div className="card mentor-card">
+            <span className="avatar big">{fullName(course.mentor)[0]}</span>
+            <div>
+              <h3>{fullName(course.mentor)}</h3>
+              {detail ? (
+                <>
+                  <p><b>{detail.profession}</b> · {detail.highestQualification} · {plural(detail.experience, "year")} of experience</p>
+                  <p>{detail.bio}</p>
+                </>
+              ) : (
+                <p>This mentor has not added a profile yet.</p>
+              )}
+            </div>
+          </div>
         </section>
       </div>
 

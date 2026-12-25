@@ -1,12 +1,31 @@
-import { Empty, dateOf, fullName, money } from "../ui.jsx";
+import { Icon } from "../art.jsx";
+import { Empty, dateOf, fullName, money, useApp } from "../ui.jsx";
 
-export const Tabs = ({ tabs, value, onChange }) => (
-  <div className="tabs" role="tablist">
-    {tabs.map((tab) => (
-      <button key={tab} role="tab" aria-selected={value === tab} className={value === tab ? "on" : ""} onClick={() => onChange(tab)}>{tab}</button>
-    ))}
-  </div>
-);
+/** The learning-portal layout: a side menu beside the page being managed. */
+export function Portal({ title, items, value, onChange, children }) {
+  const { user } = useApp();
+  return (
+    <div className="portal">
+      <aside>
+        <div className="who">
+          <span className="avatar">{(user.firstName || user.emailId)[0]}</span>
+          <div><b>{fullName(user)}</b><small>{user.role}</small></div>
+        </div>
+        <div className="menu" role="tablist">
+          {items.map(([name, icon]) => (
+            <button key={name} role="tab" aria-selected={value === name} className={value === name ? "on" : ""} onClick={() => onChange(name)}>
+              <Icon name={icon} size={18} /> {name}
+            </button>
+          ))}
+        </div>
+      </aside>
+      <section>
+        <h1>{title}</h1>
+        {children}
+      </section>
+    </div>
+  );
+}
 
 export function Bars({ rows }) {
   if (!rows.length) return <Empty>Nothing to chart yet.</Empty>;

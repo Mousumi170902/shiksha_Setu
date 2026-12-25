@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { DEMO, session } from "./api.js";
+import { Icon } from "./art.jsx";
 import { resetDemo } from "./demoServer.js";
 import { AppContext, fullName, go } from "./ui.jsx";
 import Home from "./pages/Home.jsx";
@@ -17,6 +18,7 @@ export default function App() {
   const [path, setPath] = useState(readPath);
   const [user, setUser] = useState(() => session.get()?.user || null);
   const [toasts, setToasts] = useState([]);
+  const [query, setQuery] = useState("");
 
   useEffect(() => {
     const onHash = () => {
@@ -44,6 +46,12 @@ export default function App() {
     go("/");
   };
 
+  const search = (event) => {
+    event.preventDefault();
+    go("/");
+    setTimeout(() => document.getElementById("catalog")?.scrollIntoView({ behavior: "smooth" }), 250);
+  };
+
   const page = () => {
     const [, section, id] = path.split("/");
     if (section === "course") return <Course id={Number(id)} key={id} />;
@@ -53,42 +61,57 @@ export default function App() {
       const [role, Page] = guarded;
       return user?.role === role ? <Page /> : <Auth mode="login" />;
     }
-    return <Home />;
+    return <Home query={query} setQuery={setQuery} />;
   };
 
   return (
     <AppContext.Provider value={{ user, signIn, signOut, toast }}>
-      <div className="backdrop" aria-hidden="true"><i /><i /><i /></div>
+      {DEMO && (
+        <div className="ribbon">
+          Demo mode: sample data, kept only in this browser.
+          <button className="link" onClick={() => { resetDemo(); session.clear(); window.location.hash = "/"; window.location.reload(); }}>
+            Reset demo
+          </button>
+        </div>
+      )}
       <header className="nav">
         <a className="brand" href="#/">
-          <span className="cube" aria-hidden="true"><i /><i /><i /><i /><i /><i /></span>
-          Shiksha Setu
+          <span className="logo"><Icon name="cap" size={22} /></span>
+          <span>Shiksha <b>Setu</b></span>
         </a>
+        <form className="search" role="search" onSubmit={search}>
+          <Icon name="search" size={18} />
+          <input type="search" placeholder="What do you want to learn?" aria-label="Search courses" value={query} onChange={(e) => setQuery(e.target.value)} />
+        </form>
         <nav>
           <a href="#/" className={path === "/" ? "on" : ""}>Courses</a>
           {user && HOME_OF[user.role] && (
             <a href={`#${HOME_OF[user.role][0]}`} className={path === HOME_OF[user.role][0] ? "on" : ""}>{HOME_OF[user.role][1]}</a>
           )}
+          {!user && <a href="#/register" className="btn ghost signup">Sign up</a>}
           {user ? (
-            <button className="btn ghost" onClick={signOut} title={fullName(user)}>Log out</button>
+            <>
+              <span className="avatar" title={`${fullName(user)} · ${user.role}`}>{(user.firstName || user.emailId)[0]}</span>
+              <button className="btn ghost" onClick={signOut}>Log out</button>
+            </>
           ) : (
             <a href="#/login" className="btn primary">Log in</a>
           )}
         </nav>
       </header>
 
-      <main className="page" key={path}>{page()}</main>
+      <main key={path}>{page()}</main>
 
       <footer className="foot">
-        <span>Shiksha Setu · Online courses for students, mentors and admins</span>
-        {DEMO && (
-          <span>
-            Demo mode: sample data, kept only in this browser.{" "}
-            <button className="link" onClick={() => { resetDemo(); session.clear(); window.location.hash = "/"; window.location.reload(); }}>
-              Reset demo
-            </button>
-          </span>
-        )}
+        <div className="wrap">
+          <div>
+            <a className="brand" href="#/"><span className="logo"><Icon name="cap" size={20} /></span><span>Shiksha <b>Setu</b></span></a>
+            <p>Courses with sections and video lessons for students, mentors and admins.</p>
+          </div>
+          <div><h4>Learn</h4><a href="#/">All courses</a><a href="#/learning">My learning</a></div>
+          <div><h4>Teach</h4><a href="#/register">Become a mentor</a><a href="#/teach">Mentor studio</a></div>
+          <div><h4>Account</h4><a href="#/login">Sign in</a><a href="#/register">Register</a></div>
+        </div>
       </footer>
 
       <div className="toasts" aria-live="polite">

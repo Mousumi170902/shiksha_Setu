@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { files } from "./api.js";
+import { Cover, Icon } from "./art.jsx";
 
 export const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -39,30 +40,6 @@ export function Status({ loading, error }) {
 
 export const Empty = ({ children }) => <p className="notice">{children}</p>;
 
-/** A card that leans towards the pointer. */
-export function Tilt({ as: Tag = "div", className = "", children, ...rest }) {
-  const ref = useRef(null);
-  const move = (event) => {
-    if (event.pointerType !== "mouse") return;
-    const box = ref.current.getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-    ref.current.style.setProperty("--rx", `${-y * 9}deg`);
-    ref.current.style.setProperty("--ry", `${x * 11}deg`);
-    ref.current.style.setProperty("--mx", `${(x + 0.5) * 100}%`);
-    ref.current.style.setProperty("--my", `${(y + 0.5) * 100}%`);
-  };
-  const rest0 = () => {
-    ref.current.style.setProperty("--rx", "0deg");
-    ref.current.style.setProperty("--ry", "0deg");
-  };
-  return (
-    <Tag ref={ref} className={`tilt ${className}`} onPointerMove={move} onPointerLeave={rest0} {...rest}>
-      {children}
-    </Tag>
-  );
-}
-
 /** Fades its content in when it is scrolled into view. */
 export function Reveal({ children, delay = 0, className = "" }) {
   const ref = useRef(null);
@@ -95,11 +72,14 @@ export function Count({ value, format = (n) => n }) {
   return <>{format(shown)}</>;
 }
 
-export const Stat = ({ label, value, format }) => (
-  <Tilt className="stat">
-    <b><Count value={Number(value) || 0} format={format} /></b>
-    <span>{label}</span>
-  </Tilt>
+export const Stat = ({ icon, label, value, format }) => (
+  <div className="stat">
+    <i><Icon name={icon} size={22} /></i>
+    <div>
+      <b><Count value={Number(value) || 0} format={format} /></b>
+      <span>{label}</span>
+    </div>
+  </div>
 );
 
 export function Modal({ title, onClose, children }) {
@@ -160,18 +140,12 @@ export function Form({ onSubmit, submit, children, reset }) {
   );
 }
 
-/** The course thumbnail, or drawn art when there is none. */
+/** The course thumbnail, or a drawn cover when there is none. */
 export function Art({ course }) {
   const [broken, setBroken] = useState(false);
   const source = files.image(course.thumbnail);
   if (source && !broken) return <img className="art" src={source} alt="" onError={() => setBroken(true)} />;
-  const hue = [28, 345, 255, 190, 140, 45][course.id % 6];
-  return (
-    <div className="art drawn" style={{ "--hue": hue }} aria-hidden="true">
-      <div className="stack"><i /><i /><i /></div>
-      <b>{course.name.slice(0, 1)}</b>
-    </div>
-  );
+  return <Cover course={course} />;
 }
 
 export function Price({ course }) {

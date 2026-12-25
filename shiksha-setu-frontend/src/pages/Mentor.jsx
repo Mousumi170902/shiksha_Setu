@@ -1,18 +1,16 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import { Art, Empty, Field, Form, Modal, Price, Reveal, Stat, Status, bySrNo, money, plural, useApp, useData } from "../ui.jsx";
-import { Bars, Purchases, Tabs } from "./shared.jsx";
+import { Bars, Portal, Purchases } from "./shared.jsx";
 
 export default function Mentor() {
   const [tab, setTab] = useState("Dashboard");
   return (
-    <>
-      <h1>Mentor studio</h1>
-      <Tabs tabs={["Dashboard", "My courses", "Profile"]} value={tab} onChange={setTab} />
+    <Portal title="Mentor studio" items={[["Dashboard", "home"], ["My courses", "book"], ["Profile", "user"]]} value={tab} onChange={setTab}>
       {tab === "Dashboard" && <Dashboard />}
       {tab === "My courses" && <Courses />}
       {tab === "Profile" && <Profile />}
-    </>
+    </Portal>
   );
 }
 
@@ -26,10 +24,10 @@ function Dashboard() {
   return (
     <>
       <Reveal className="stats">
-        <Stat label="Live courses" value={data.totalActiveCourse} />
-        <Stat label="Removed courses" value={data.totalDeletedCourse} />
-        <Stat label="Enrolments" value={data.totalCoursePurchases} />
-        <Stat label="Earnings" value={data.totalPurchaseAmount} format={money} />
+        <Stat icon="book" label="Live courses" value={data.totalActiveCourse} />
+        <Stat icon="file" label="Removed courses" value={data.totalDeletedCourse} />
+        <Stat icon="users" label="Enrolments" value={data.totalCoursePurchases} />
+        <Stat icon="rupee" label="Earnings" value={data.totalPurchaseAmount} format={money} />
       </Reveal>
       <h2>Enrolments by course</h2>
       <Bars rows={perCourse} />

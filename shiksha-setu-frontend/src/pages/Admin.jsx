@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { api } from "../api.js";
 import { Empty, Field, Form, Modal, Reveal, Stat, Status, fullName, money, useApp, useData } from "../ui.jsx";
-import { Bars, Purchases, Table, Tabs } from "./shared.jsx";
+import { Bars, Portal, Purchases, Table } from "./shared.jsx";
 
 export default function Admin() {
   const [tab, setTab] = useState("Overview");
@@ -30,21 +30,19 @@ export default function Admin() {
     reload();
   };
 
-  if (!data) return <><h1>Admin</h1><Status loading={loading} error={error} /></>;
+  if (!data) return <div className="wrap"><Status loading={loading} error={error} /></div>;
   const [courses, categories, mentors, students, bookings] = data;
 
   return (
-    <>
-      <h1>Admin</h1>
-      <Tabs tabs={["Overview", "Categories", "Mentors", "Students", "Enrolments"]} value={tab} onChange={setTab} />
+    <Portal title="Admin" items={[["Overview", "home"], ["Categories", "tag"], ["Mentors", "cap"], ["Students", "users"], ["Enrolments", "list"]]} value={tab} onChange={setTab}>
 
       {tab === "Overview" && (
         <>
           <Reveal className="stats">
-            <Stat label="Courses" value={courses.length} />
-            <Stat label="Mentors" value={mentors.length} />
-            <Stat label="Students" value={students.length} />
-            <Stat label="Sales" value={bookings.reduce((sum, b) => sum + Number(b.amount), 0)} format={money} />
+            <Stat icon="book" label="Courses" value={courses.length} />
+            <Stat icon="cap" label="Mentors" value={mentors.length} />
+            <Stat icon="users" label="Students" value={students.length} />
+            <Stat icon="rupee" label="Sales" value={bookings.reduce((sum, b) => sum + Number(b.amount), 0)} format={money} />
           </Reveal>
           <h2>Courses per category</h2>
           <Bars rows={categories.map((c) => [c.name, courses.filter((course) => course.category?.id === c.id).length])} />
@@ -94,6 +92,6 @@ export default function Admin() {
           </Form>
         </Modal>
       )}
-    </>
+    </Portal>
   );
 }
