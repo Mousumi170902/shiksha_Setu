@@ -4,6 +4,8 @@
 
 A learning management system with three roles. Students enrol in courses, mentors publish them as sections and video lessons, and admins manage categories and users.
 
+**[Live demo](https://shiksha-setu-one.vercel.app)**: runs in your browser with sample data. Sign in with one click as a student, mentor or admin.
+
 ## What you can do
 
 | Role | Features |
