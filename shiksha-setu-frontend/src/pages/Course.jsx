@@ -57,7 +57,7 @@ export default function Course({ id }) {
   const includes = [
     ["list", plural(sections.length, "section")],
     ["play", plural(lessons, "video lesson")],
-    course.notesFileName && ["file", "Course notes to download"],
+    ["file", "Course notes to download"],
     ["user", "Taught by " + fullName(course.mentor)],
   ].filter(Boolean);
 

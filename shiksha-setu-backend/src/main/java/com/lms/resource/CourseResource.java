@@ -19,6 +19,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.CollectionUtils;
 import org.springframework.util.FileCopyUtils;
 
+import com.lms.config.AccessGuard;
 import com.lms.dto.AddCourseRequestDto;
 import com.lms.dto.AddCourseSectionRequestDto;
 import com.lms.dto.AddCourseSectionTopicRequest;
@@ -72,6 +73,9 @@ public class CourseResource {
 
 	@Autowired
 	private BookingService bookingService;
+
+	@Autowired
+	private AccessGuard access;
 
 	public ResponseEntity<CourseResponseDto> addCourse(AddCourseRequestDto request) {
 
@@ -285,27 +289,7 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.BAD_REQUEST);
 		}
 
-		List<CourseSection> sections = course.getSections();
-
-		if (toShowVideo.equals(CourseTopicVideoShow.NO.value())) {
-			if (!CollectionUtils.isEmpty(sections)) {
-
-				for (CourseSection section : sections) {
-
-					List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-					if (!CollectionUtils.isEmpty(topics)) {
-
-						for (CourseSectionTopic topic : topics) {
-							topic.setVideoFileName("");
-						}
-
-					}
-
-				}
-
-			}
-		}
+		this.access.hideLockedContent(List.of(course), CourseTopicVideoShow.YES.value().equals(toShowVideo));
 
 		response.setCourse(course);
 		response.setResponseMessage("Course Fetched Successful!!!");
@@ -337,30 +321,7 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.OK);
 		}
 
-		if (videoShow.equals(CourseTopicVideoShow.NO.value())) {
-
-			for (Course course : courses) {
-				List<CourseSection> sections = course.getSections();
-				if (!CollectionUtils.isEmpty(sections)) {
-
-					for (CourseSection section : sections) {
-
-						List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-						if (!CollectionUtils.isEmpty(topics)) {
-
-							for (CourseSectionTopic topic : topics) {
-								topic.setVideoFileName("");
-							}
-
-						}
-
-					}
-
-				}
-			}
-
-		}
+		this.access.hideLockedContent(courses, CourseTopicVideoShow.YES.value().equals(videoShow));
 
 		response.setCourses(courses);
 		response.setResponseMessage("Courses Fetched Successful!!!");
@@ -401,30 +362,7 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.OK);
 		}
 
-		if (videoShow.equals(CourseTopicVideoShow.NO.value())) {
-
-			for (Course course : courses) {
-				List<CourseSection> sections = course.getSections();
-				if (!CollectionUtils.isEmpty(sections)) {
-
-					for (CourseSection section : sections) {
-
-						List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-						if (!CollectionUtils.isEmpty(topics)) {
-
-							for (CourseSectionTopic topic : topics) {
-								topic.setVideoFileName("");
-							}
-
-						}
-
-					}
-
-				}
-			}
-
-		}
+		this.access.hideLockedContent(courses, CourseTopicVideoShow.YES.value().equals(videoShow));
 
 		response.setCourses(courses);
 		response.setResponseMessage("Courses Fetched Successful!!!");
@@ -465,30 +403,7 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.OK);
 		}
 
-		if (videoShow.equals(CourseTopicVideoShow.NO.value())) {
-
-			for (Course course : courses) {
-				List<CourseSection> sections = course.getSections();
-				if (!CollectionUtils.isEmpty(sections)) {
-
-					for (CourseSection section : sections) {
-
-						List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-						if (!CollectionUtils.isEmpty(topics)) {
-
-							for (CourseSectionTopic topic : topics) {
-								topic.setVideoFileName("");
-							}
-
-						}
-
-					}
-
-				}
-			}
-
-		}
+		this.access.hideLockedContent(courses, CourseTopicVideoShow.YES.value().equals(videoShow));
 
 		response.setCourses(courses);
 		response.setResponseMessage("Courses Fetched Successful!!!");
@@ -520,26 +435,7 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.OK);
 		}
 
-		for (Course course : courses) {
-			List<CourseSection> sections = course.getSections();
-			if (!CollectionUtils.isEmpty(sections)) {
-
-				for (CourseSection section : sections) {
-
-					List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-					if (!CollectionUtils.isEmpty(topics)) {
-
-						for (CourseSectionTopic topic : topics) {
-							topic.setVideoFileName("");
-						}
-
-					}
-
-				}
-
-			}
-		}
+		this.access.hideLockedContent(courses, false);
 
 		response.setCourses(courses);
 		response.setResponseMessage("Courses Fetched Successful!!!");
@@ -603,25 +499,6 @@ public class CourseResource {
 			return new ResponseEntity<CourseResponseDto>(response, HttpStatus.BAD_REQUEST);
 		}
 
-		List<CourseSection> sections = course.getSections();
-
-		if (!CollectionUtils.isEmpty(sections)) {
-
-			for (CourseSection section : sections) {
-
-				List<CourseSectionTopic> topics = section.getCourseSectionTopics();
-
-				if (!CollectionUtils.isEmpty(topics)) {
-
-					for (CourseSectionTopic topic : topics) {
-						topic.setVideoFileName("");
-					}
-
-				}
-
-			}
-
-		}
 
 		User student = null;
 
@@ -641,6 +518,9 @@ public class CourseResource {
 			}
 
 		}
+
+		this.access.hideLockedContent(List.of(course), false);
+
 
 		response.setCourse(course);
 		response.setResponseMessage("Course Fetched Successful!!!");

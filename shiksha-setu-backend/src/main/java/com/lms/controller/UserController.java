@@ -1,5 +1,6 @@
 package com.lms.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -36,7 +37,7 @@ public class UserController {
 	// RegisterUserRequestDto, we will set only email, password & role from UI
 	@PostMapping("/admin/register")
 	@Operation(summary = "Api to register Admin")
-	private ResponseEntity<CommonApiResponse> registerAdmin(@RequestBody RegisterUserRequestDto request) {
+	public ResponseEntity<CommonApiResponse> registerAdmin(@RequestBody RegisterUserRequestDto request) {
 		return userResource.registerAdmin(request);
 	}
 
@@ -48,6 +49,7 @@ public class UserController {
 	}
 
 	@PutMapping("mentor/detail/update")
+	@PreAuthorize("@access.isSelf(#request.mentorId)")
 	@Operation(summary = "Api to update the mentor detail")
 	public ResponseEntity<CommonApiResponse> addMentorDetail(AddMentorDetailRequestDto request) {
 		return this.userResource.addMentorDetail(request);
@@ -73,6 +75,7 @@ public class UserController {
 	}
 
 	@GetMapping("/fetch/user-id")
+	@PreAuthorize("@access.isSelfOrAdmin(#userId)")
 	@Operation(summary = "Api to get User Detail By User Id")
 	public ResponseEntity<UserResponseDto> fetchUserById(@RequestParam("userId") int userId) {
 		return userResource.getUserById(userId);

@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -24,6 +26,8 @@ public class Course {
 
 	@ManyToOne
 	@JoinColumn(name = "mentor_id")
+	// the catalogue is public: a mentor's contact details and earnings are not
+	@JsonIgnoreProperties({ "emailId", "phoneNo", "address", "amount" })
 	private User mentor; // tour guide id
 
 	@ManyToOne(cascade = { CascadeType.PERSIST, CascadeType.MERGE })

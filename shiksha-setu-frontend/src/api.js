@@ -54,6 +54,12 @@ async function request(method, path, { query, json, form } = {}) {
   } catch {
     throw new Error("Cannot reach the server. Is the backend running?");
   }
+  // the server no longer accepts this login, for example after it restarted
+  if (response.status === 401 && current) {
+    session.clear();
+    window.location.hash = "/login";
+    window.location.reload();
+  }
   const data = await response.json().catch(() => null);
   if (!data) throw new Error(`Request failed (${response.status})`);
   return data;

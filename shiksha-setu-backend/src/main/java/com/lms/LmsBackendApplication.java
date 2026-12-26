@@ -3,6 +3,7 @@ package com.lms;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -28,30 +29,34 @@ public class LmsBackendApplication implements CommandLineRunner {
 		SpringApplication.run(LmsBackendApplication.class, args);
 	}
 
+	@Value("${ADMIN_EMAIL:}")
+	private String adminEmail;
+
+	@Value("${ADMIN_PASSWORD:}")
+	private String adminPassword;
+
+	/** Creates the first admin from ADMIN_EMAIL and ADMIN_PASSWORD; no password is built in. */
 	@Override
 	public void run(String... args) throws Exception {
 
-		User admin = this.userService.getUserByEmailIdAndRoleAndStatus(
-				"yash@gmail.com",
-				UserRole.ROLE_ADMIN.value(),
-				ActiveStatus.ACTIVE.value()
-		);
-
-
-		if (admin == null) {
-
-			LOG.info("Admin not found in system, so adding default admin");
-
-			User user = new User();
-			user.setEmailId("yash@gmail.com");
-			user.setPassword(passwordEncoder.encode("123456"));
-			user.setRole(UserRole.ROLE_ADMIN.value());
-			user.setStatus(ActiveStatus.ACTIVE.value());
-
-			this.userService.addUser(user);
-
+		if (adminEmail.isBlank() || adminPassword.isBlank()) {
+			if (this.userService.getUserByRoleAndStatus(UserRole.ROLE_ADMIN.value(), ActiveStatus.ACTIVE.value())
+					.isEmpty()) {
+				LOG.warn("No admin account yet: set ADMIN_EMAIL and ADMIN_PASSWORD and restart to create one");
+			}
+			return;
 		}
 
+		if (this.userService.getUserByEmailid(adminEmail) == null) {
+			User user = new User();
+			user.setFirstName("Admin");
+			user.setEmailId(adminEmail);
+			user.setPassword(passwordEncoder.encode(adminPassword));
+			user.setRole(UserRole.ROLE_ADMIN.value());
+			user.setStatus(ActiveStatus.ACTIVE.value());
+			this.userService.addUser(user);
+			LOG.info("Admin account created from ADMIN_EMAIL");
+		}
 	}
 
 }

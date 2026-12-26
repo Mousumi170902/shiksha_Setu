@@ -35,19 +35,15 @@ You need Java 17, Maven, Node.js 20 or newer and MySQL.
 ```bash
 cd shiksha-setu-backend
 export DB_PASSWORD=your_mysql_password
-export JWT_SECRET=$(openssl rand -base64 48)   # optional for local runs
+export ADMIN_EMAIL=admin@example.com          # creates the first admin
+export ADMIN_PASSWORD=choose-a-password
+export JWT_SECRET=$(openssl rand -base64 48)  # without it, logins end when the server restarts
 mvn spring-boot:run
 ```
 
-**2. Create the first admin**
+`mvn test` runs the access-control tests against an in-memory database, so it does not need MySQL.
 
-```bash
-curl -X POST http://localhost:8080/api/user/admin/register \
-  -H "Content-Type: application/json" \
-  -d '{"firstName":"Admin","lastName":"User","emailId":"admin@example.com","password":"choose-a-password"}'
-```
-
-**3. Frontend** (http://localhost:3000)
+**2. Frontend** (http://localhost:3000)
 
 ```bash
 cd shiksha-setu-frontend
@@ -67,6 +63,23 @@ npm run demo
 
 Demo mode answers the same API calls inside the browser, with made-up sample data. One-click logins for Student, Mentor and Admin are on the login page. `npm run build:demo` produces a static site.
 
+## Access rules
+
+Requests carry a JWT that lasts 30 minutes. The server checks the role and, where it matters, who owns the data.
+
+| Who | May |
+|---|---|
+| Visitor | Browse the catalogue, register as a student or mentor, log in |
+| Student | Enrol, see their own enrolments, get videos and notes of courses they enrolled in |
+| Mentor | Create courses, change and remove only their own, see only their own enrolments and earnings |
+| Admin | Manage categories, list users, remove mentors, see all enrolments, add admins |
+
+Card details are never sent back by the API.
+
 ## Current limitations
 
-This is a learning project, not a production system. Payment is simulated, and the API does not yet restrict endpoints by role, so do not deploy the backend with real data.
+This is a learning project, not a production system. Do not use it with real payments or real data:
+
+- Payment is simulated, the server takes the amount the client sends, and card fields are stored unencrypted.
+- Uploaded videos and notes are protected by random file names, not by a login check on the file itself.
+- There is no rate limiting or refresh token.

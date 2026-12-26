@@ -2,6 +2,7 @@ package com.lms.controller;
 
 import java.io.IOException;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
 import org.springframework.http.ResponseEntity;
@@ -36,18 +37,21 @@ public class CourseController {
 	private CourseResource courseResource;
 
 	@PostMapping("add")
+	@PreAuthorize("@access.isSelf(#request.mentorId)")
 	@Operation(summary = "Api to add the Mentor Course")
 	public ResponseEntity<CourseResponseDto> addCourse(AddCourseRequestDto request) {
 		return this.courseResource.addCourse(request);
 	}
 
 	@PostMapping("section/add")
+	@PreAuthorize("@access.ownsCourse(#request.courseId)")
 	@Operation(summary = "Api to add the course section")
 	public ResponseEntity<CourseResponseDto> addCourseSection(@RequestBody AddCourseSectionRequestDto request) {
 		return this.courseResource.addCourseSection(request);
 	}
 
 	@PostMapping("section/topic/add")
+	@PreAuthorize("@access.ownsSection(#request.sectionId)")
 	@Operation(summary = "Api to add the course section topic")
 	public ResponseEntity<CourseResponseDto> addCourseSectionTopic(AddCourseSectionTopicRequest request) {
 		return this.courseResource.addCourseSectionTopic(request);
@@ -61,6 +65,7 @@ public class CourseController {
 	}
 
 	@GetMapping("/fetch/course-user-id")
+	@PreAuthorize("@access.isSelfOrAdmin(#userId)")
 	@Operation(summary = "Api to fetch course by using course id and student id")
 	public ResponseEntity<CourseResponseDto> fetchCourseById(@RequestParam("courseId") Integer courseId,
 			@RequestParam("userId") Integer userId) {
@@ -75,6 +80,7 @@ public class CourseController {
 	}
 
 	@GetMapping("/fetch/mentor-wise")
+	@PreAuthorize("@access.isSelfOrAdmin(#mentorId)")
 	@Operation(summary = "Api to fetch courses by using status")
 	public ResponseEntity<CourseResponseDto> fetchCoursesByMentor(@RequestParam("mentorId") Integer mentorId,
 			@RequestParam("status") String status, @RequestParam("videoShow") String videoShow) {
@@ -95,6 +101,7 @@ public class CourseController {
 	}
 
 	@DeleteMapping("/delete")
+	@PreAuthorize("@access.isAdmin() or @access.ownsCourse(#courseId)")
 	@Operation(summary = "Api to delete the course")
 	public ResponseEntity<CommonApiResponse> deleteCourse(@RequestParam("courseId") Integer courseId) {
 		return courseResource.deleteCourse(courseId);
@@ -120,6 +127,7 @@ public class CourseController {
 	}
 	
 	@GetMapping("/mentor/dashboard")
+	@PreAuthorize("@access.isSelfOrAdmin(#mentorId)")
 	@Operation(summary = "Api to fetch mentor dashboard data")
 	public ResponseEntity<MentorDashboardDataResponse> fetchMentorDashboardData(@RequestParam("mentorId") Integer mentorId) {
 		return courseResource.fetchMentorDashboardData(mentorId);

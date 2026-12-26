@@ -1,5 +1,6 @@
 package com.lms.controller;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -24,6 +25,7 @@ public class BookingController {
 	private BookingResource bookingResource;
 
 	@PostMapping("add")
+	@PreAuthorize("@access.isSelf(#request.customerId)")
 	public ResponseEntity<CommonApiResponse> addEvent(@RequestBody BookingRequestDto request) {
 		return this.bookingResource.addBooking(request);
 	}
@@ -34,17 +36,20 @@ public class BookingController {
 	}
 
 	@GetMapping("fetch/course-wise")
+	@PreAuthorize("@access.isAdmin() or @access.ownsCourse(#courseId)")
 	public ResponseEntity<BookingResponseDto> fetchAllBookingsByCourse(@RequestParam("courseId") Integer courseId) {
 		return this.bookingResource.fetchAllBookingsByCourse(courseId);
 	}
 
 	@GetMapping("fetch/customer-wise")
+	@PreAuthorize("@access.isSelfOrAdmin(#customerId)")
 	public ResponseEntity<BookingResponseDto> fetchAllBookingsByCustomer(
 			@RequestParam("customerId") Integer customerId) {
 		return this.bookingResource.fetchAllBookingsByCustomer(customerId);
 	}
 
 	@GetMapping("fetch/mentor-wise")
+	@PreAuthorize("@access.isSelfOrAdmin(#mentorId)")
 	public ResponseEntity<BookingResponseDto> fetchAllBookingsByMentorId(
 			@RequestParam("mentorId") Integer mentorId) {
 		return this.bookingResource.fetchAllBookingsByMentorId(mentorId);

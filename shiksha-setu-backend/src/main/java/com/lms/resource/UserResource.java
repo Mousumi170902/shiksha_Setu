@@ -158,6 +158,13 @@ public class UserResource {
 			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
 		}
 
+		if (!UserRole.ROLE_STUDENT.value().equals(request.getRole())
+				&& !UserRole.ROLE_MENTOR.value().equals(request.getRole())) {
+			response.setResponseMessage("Register as a Student or a Mentor");
+			response.setSuccess(false);
+			return new ResponseEntity<CommonApiResponse>(response, HttpStatus.BAD_REQUEST);
+		}
+
 		User user = RegisterUserRequestDto.toUserEntity(request);
 
 		String encodedPassword = passwordEncoder.encode(user.getPassword());

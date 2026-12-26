@@ -1,8 +1,11 @@
 package com.lms.config;
 
+import java.io.IOException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -19,6 +22,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 import com.lms.filter.JwtAuthFilter;
 import com.lms.utility.Constants.UserRole;
+
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
@@ -39,31 +44,28 @@ public class SecurityConfig {
 
 		http.csrf(csrf -> csrf.disable()).cors(cors -> cors.disable())
 
-				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/user/login", "/api/user/register").permitAll()
-
-//						// this APIs are only accessible by ADMIN
-//						.requestMatchers("/api/user/admin/register", "/api/user/delete/seller", "/api/order/fetch/all",
-//								"/api/category/update", "/api/category/add", "/api/category/delete",
-//								"/api/user/fetch/role-wise", "/api/user/update/status")
-//						.hasAuthority(UserRole.ROLE_ADMIN.value())
-//
-//						// this APIs are only accessible by SELLER
-//						.requestMatchers("/api/user/fetch/seller/delivery-person", "/api/user/delete/seller/delivery-person", "/api/product/update/image",
-//								"/api/product/update/detail", "/api/product/add", "/api/product/delete",
-//								"/api/order/assign/delivery-person", "/api/order/fetch/seller-wise",
-//								"/api/product/review/seller")
-//						.hasAuthority(UserRole.ROLE_CUSTOMER.value())
-//
-//						// this APIs are only accessible by SELLER
-//						.requestMatchers("/api/order/add", "/api/order/fetch/user-wise", "/api/cart/update",
-//								"/api/cart/add", "/api/cart/fetch", "/api/cart/delete", "/api/product/review/add")
-//						.hasAuthority(UserRole.ROLE_CUSTOMER.value())
-//
-//						// this APIs are only accessible by ADMIN & SELLER
-//						.requestMatchers("/api/user/fetch/role-wise", "/api/user/update/status")
-//						.hasAnyAuthority(UserRole.ROLE_ADMIN.value())
-
-						.anyRequest().permitAll())
+				.authorizeHttpRequests(auth -> auth
+						.requestMatchers("/error", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/user/login", "/api/user/register").permitAll()
+						// the catalogue; video and notes names are removed for people not enrolled
+						.requestMatchers(HttpMethod.GET, "/api/course/category/fetch/all", "/api/course/fetch/status-wise",
+								"/api/course/fetch/course-id", "/api/course/fetch/category-wise", "/api/course/fetch/name-wise")
+						.permitAll()
+						// uploaded files have random names; <img>, <video> and download links cannot send a token
+						.requestMatchers(HttpMethod.GET, "/api/course/*", "/api/user/*", "/api/course/video/*",
+								"/api/course/notes/*/download")
+						.permitAll()
+						.requestMatchers("/api/user/admin/register", "/api/course/category/**", "/api/user/fetch/role-wise", "/api/user/mentor/delete",
+								"/api/course/booking/fetch/all")
+						.hasAuthority(UserRole.ROLE_ADMIN.value())
+						.requestMatchers("/api/user/mentor/detail/update", "/api/course/add", "/api/course/section/add",
+								"/api/course/section/topic/add")
+						.hasAuthority(UserRole.ROLE_MENTOR.value())
+						.requestMatchers("/api/course/booking/add").hasAuthority(UserRole.ROLE_STUDENT.value())
+						.anyRequest().authenticated())
+				.exceptionHandling(errors -> errors
+						.authenticationEntryPoint((request, response, ex) -> reject(response, 401, "Please log in"))
+						.accessDeniedHandler((request, response, ex) -> reject(response, 403, "You are not allowed to do this")))
 
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
@@ -71,6 +73,12 @@ public class SecurityConfig {
 
 		return http.build();
 
+	}
+
+	private static void reject(HttpServletResponse response, int status, String message) throws IOException {
+		response.setStatus(status);
+		response.setContentType("application/json");
+		response.getWriter().write("{\"responseMessage\":\"" + message + "\",\"success\":false}");
 	}
 
 	@Bean

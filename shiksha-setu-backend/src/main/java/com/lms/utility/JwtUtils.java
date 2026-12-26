@@ -1,6 +1,8 @@
 package com.lms.utility;
 
 import java.security.Key;
+import java.security.SecureRandom;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
@@ -21,8 +23,18 @@ public class JwtUtils {
 
     // Base64 signing key, read from the JWT_SECRET environment variable.
     // The fallback is for local development only; set JWT_SECRET anywhere else.
-    public static final String SECRET = System.getenv().getOrDefault("JWT_SECRET",
-            "ZGV2LW9ubHktand0LXNlY3JldC1jaGFuZ2UtbWUtYmVmb3JlLWRlcGxveWluZw==");
+    /** JWT_SECRET (base64, 32 bytes or more). Without it a random key is used and logins end on restart. */
+    private static final String SECRET = secret();
+
+    private static String secret() {
+        String configured = System.getenv("JWT_SECRET");
+        if (configured != null && !configured.isBlank()) {
+            return configured;
+        }
+        byte[] random = new byte[32];
+        new SecureRandom().nextBytes(random);
+        return Base64.getEncoder().encodeToString(random);
+    }
 
 
     public String extractUsername(String token) {
