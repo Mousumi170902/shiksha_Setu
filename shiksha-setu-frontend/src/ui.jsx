@@ -1,7 +1,8 @@
 import { createPortal } from "react-dom";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { files } from "./api.js";
-import { Cover, Icon } from "./art.jsx";
+import { Icon } from "./art.jsx";
+import { coverPhoto } from "./photos.js";
 
 export const AppContext = createContext(null);
 export const useApp = () => useContext(AppContext);
@@ -58,18 +59,26 @@ export function Reveal({ children, delay = 0, className = "" }) {
 
 export function Count({ value, format = (n) => n }) {
   const [shown, setShown] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const ref = useRef(null);
   useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => entry.isIntersecting && (setSeen(true), observer.disconnect()));
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!seen) return;
     let frame;
     const start = performance.now();
     const tick = (now) => {
-      const t = Math.min(1, (now - start) / 900);
+      const t = Math.min(1, (now - start) / 1400);
       setShown(Math.round(value * (1 - (1 - t) ** 3)));
       if (t < 1) frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [value]);
-  return <>{format(shown)}</>;
+  }, [value, seen]);
+  return <span ref={ref}>{format(shown)}</span>;
 }
 
 export const Stat = ({ icon, label, value, format }) => (
@@ -140,12 +149,12 @@ export function Form({ onSubmit, submit, children, reset }) {
   );
 }
 
-/** The course thumbnail, or a drawn cover when there is none. */
+/** The course thumbnail, or a photo of its subject when there is none. */
 export function Art({ course }) {
   const [broken, setBroken] = useState(false);
   const source = files.image(course.thumbnail);
   if (source && !broken) return <img className="art" src={source} alt="" onError={() => setBroken(true)} />;
-  return <Cover course={course} />;
+  return <img className="art" src={coverPhoto(course)} alt="" loading="lazy" />;
 }
 
 export function Price({ course }) {

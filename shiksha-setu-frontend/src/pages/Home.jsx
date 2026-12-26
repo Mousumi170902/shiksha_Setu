@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { api } from "../api.js";
-import { HeroArt, Icon, iconFor, paletteFor } from "../art.jsx";
+import { Icon, iconFor } from "../art.jsx";
+import { Backdrop, Features, HowTabs, Marquee, Showcase, Typed, tilt } from "../motion.jsx";
+import { coverPhoto, photo } from "../photos.js";
 import { Art, Empty, Price, Reveal, Stat, Status, fullName, plural, useApp, useData } from "../ui.jsx";
 
 export function CourseCard({ course, note }) {
   const lessons = (course.sections || []).reduce((sum, s) => sum + s.courseSectionTopics.length, 0);
   const mentor = fullName(course.mentor);
   return (
-    <a className="card course" href={`#/course/${course.id}`}>
+    <a className="card course" href={`#/course/${course.id}`} {...tilt}>
       <div className="cover">
         <Art course={course} />
         {course.type === "Free" && <span className="badge">Free</span>}
@@ -33,11 +35,12 @@ const sorts = {
   name: ["Name: A to Z", (a, b) => a.name.localeCompare(b.name)],
 };
 
-const STEPS = [
-  ["search", "Find a course", "Browse by category or search for the skill you want."],
-  ["play", "Enrol and watch", "Lessons are grouped into sections, so you always know what comes next."],
-  ["file", "Keep the notes", "Download the course notes and revise whenever you like."],
-];
+const LEARN = ["build APIs", "design pages", "query data", "make dashboards"];
+
+/** A section heading that underlines itself as it scrolls in. */
+const Title = ({ children }) => (
+  <Reveal><h2 className="reveal-title">{children}</h2></Reveal>
+);
 
 export default function Home({ query, setQuery }) {
   const { user } = useApp();
@@ -61,19 +64,36 @@ export default function Home({ query, setQuery }) {
   return (
     <>
       <section className="hero">
+        <Backdrop />
         <div className="wrap">
           <div className="words">
             <span className="kicker"><Icon name="book" size={16} /> Online learning</span>
-            <h1>Learn a new skill, <em>one lesson</em> at a time</h1>
+            <h1>Learn how to <Typed words={LEARN} /> one lesson at a time</h1>
             <p>Courses taught by mentors, split into short sections and video lessons, with notes to keep.</p>
             <div className="actions">
               <button className="btn primary big" onClick={toCatalog}>Explore courses</button>
               {!user && <a className="btn ghost big" href="#/register">Join for free</a>}
             </div>
           </div>
-          <HeroArt />
         </div>
+        <Showcase />
       </section>
+
+      {courses.length > 0 && (
+        <div className="marquees">
+          <Marquee
+            items={courses}
+            render={(c) => (
+              <a className="pill" href={`#/course/${c.id}`}><img src={coverPhoto(c)} alt="" loading="lazy" />{c.name}</a>
+            )}
+          />
+          <Marquee
+            reverse
+            items={[...new Set(courses.flatMap((c) => (c.sections || []).flatMap((s) => s.courseSectionTopics.map((t) => t.name))))]}
+            render={(topic) => <span className="pill plain">{topic}</span>}
+          />
+        </div>
+      )}
 
       <div className="wrap">
         <Status loading={loading} error={error} />
@@ -86,28 +106,31 @@ export default function Home({ query, setQuery }) {
               <Stat icon="check" label="Free courses" value={courses.filter((c) => c.type === "Free").length} />
             </Reveal>
 
+            <section>
+              <Title>Everything you need in one place</Title>
+              <Reveal className="zoom"><Features /></Reveal>
+            </section>
+
             {categories.length > 0 && (
               <section>
-                <h2>Browse by category</h2>
+                <Title>Browse by category</Title>
                 <div className="tiles">
-                  {categories.map((c, i) => {
-                    const [paper, ink] = paletteFor(c.id);
-                    return (
-                      <Reveal key={c.id} delay={i * 70}>
-                        <button className="tile" style={{ "--paper": paper, "--ink": ink }} onClick={() => pick(c.id)}>
-                          <span><Icon name={iconFor(c.name)} size={26} /></span>
-                          <b>{c.name}</b>
-                          <small>{plural(courses.filter((course) => course.category?.id === c.id).length, "course")}</small>
-                        </button>
-                      </Reveal>
-                    );
-                  })}
+                  {categories.map((c, i) => (
+                    <Reveal key={c.id} delay={i * 90} className="zoom">
+                      <button className="tile" onClick={() => pick(c.id)}>
+                        <img src={photo(["classroom", "web", "database", "data"][i] || "books")} alt="" loading="lazy" />
+                        <span><Icon name={iconFor(c.name)} size={26} /></span>
+                        <b>{c.name}</b>
+                        <small>{plural(courses.filter((course) => course.category?.id === c.id).length, "course")}</small>
+                      </button>
+                    </Reveal>
+                  ))}
                 </div>
               </section>
             )}
 
             <section id="catalog">
-              <h2>{query.trim() ? `Results for “${query.trim()}”` : "All courses"}</h2>
+              <Title>{query.trim() ? `Results for “${query.trim()}”` : "All courses"}</Title>
               <div className="filters">
                 <div className="chips">
                   <button className={!category ? "on" : ""} onClick={() => setCategory(0)}>All</button>
@@ -139,18 +162,8 @@ export default function Home({ query, setQuery }) {
             </section>
 
             <section>
-              <h2>How it works</h2>
-              <ol className="steps">
-                {STEPS.map(([icon, title, text], i) => (
-                  <li key={title}>
-                    <Reveal delay={i * 120}>
-                      <span><Icon name={icon} size={24} /></span>
-                      <h3>{title}</h3>
-                      <p>{text}</p>
-                    </Reveal>
-                  </li>
-                ))}
-              </ol>
+              <Title>How it works</Title>
+              <Reveal><HowTabs /></Reveal>
             </section>
 
             {!user && (
@@ -159,8 +172,9 @@ export default function Home({ query, setQuery }) {
                   <div>
                     <h2>Know something well? Teach it.</h2>
                     <p>Create a course, add your lessons and follow your enrolments from the mentor studio.</p>
+                    <a className="btn sun big" href="#/register">Become a mentor</a>
                   </div>
-                  <a className="btn sun big" href="#/register">Become a mentor</a>
+                  <img src={photo("mentor")} alt="" loading="lazy" />
                 </section>
               </Reveal>
             )}

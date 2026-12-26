@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { DEMO, session } from "./api.js";
 import { Icon } from "./art.jsx";
 import { resetDemo } from "./demoServer.js";
+import { ScrollBar, useScrolled } from "./motion.jsx";
 import { AppContext, fullName, go } from "./ui.jsx";
 import Home from "./pages/Home.jsx";
 import Course from "./pages/Course.jsx";
@@ -19,6 +20,7 @@ export default function App() {
   const [user, setUser] = useState(() => session.get()?.user || null);
   const [toasts, setToasts] = useState([]);
   const [query, setQuery] = useState("");
+  const scrolled = useScrolled();
 
   useEffect(() => {
     const onHash = () => {
@@ -74,7 +76,8 @@ export default function App() {
           </button>
         </div>
       )}
-      <header className="nav">
+      <ScrollBar />
+      <header className={`nav ${scrolled ? "float" : ""}`}>
         <a className="brand" href="#/">
           <span className="logo"><Icon name="cap" size={22} /></span>
           <span>Shiksha <b>Setu</b></span>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { DEMO, api, files } from "../api.js";
 import { Icon } from "../art.jsx";
+import { coverPhoto } from "../photos.js";
 import { Art, Empty, Modal, Price, Reveal, Status, bySrNo, fullName, go, money, plural, priceOf, useApp, useData } from "../ui.jsx";
 
 // The backend saves whatever card details it receives, so this screen never asks for any.
@@ -63,6 +64,7 @@ export default function Course({ id }) {
   return (
     <>
       <section className="banner course-banner">
+        <img className="banner-photo" src={coverPhoto(course)} alt="" />
         <div className="wrap">
           <div>
             <p className="crumbs"><a href="#/">Courses</a> / {course.category?.name}</p>

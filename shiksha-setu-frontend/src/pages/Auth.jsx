@@ -1,5 +1,6 @@
 import { DEMO, api } from "../api.js";
-import { HeroArt, Icon } from "../art.jsx";
+import { Icon } from "../art.jsx";
+import { photo } from "../photos.js";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../demoServer.js";
 import { Field, Form, go, useApp } from "../ui.jsx";
 
@@ -23,13 +24,13 @@ export default function Auth({ mode }) {
     <div className="wrap">
       <section className="auth card">
         <aside>
+          <img src={photo("study")} alt="" />
           <h2>Your classroom, wherever you are</h2>
           <ul>
             {["Short lessons grouped into sections", "Notes you can download", "One place for students and mentors"].map((line) => (
               <li key={line}><Icon name="check" size={18} /> {line}</li>
             ))}
           </ul>
-          <HeroArt />
         </aside>
 
         <div className="panel">
